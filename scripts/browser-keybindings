@@ -1,0 +1,91 @@
+#!/bin/bash
+
+# Display common browser (Brave / Chromium / Chrome) keyboard shortcuts using
+# the same interactive search menu as `omarchy-menu-keybindings`.
+#
+# Usage: browser-keybindings [--print|-p]
+#
+# This is a curated static list (browsers don't expose their bindings
+# programmatically). Edit the heredoc below to add or tweak entries.
+
+output_keybindings() {
+  # Format: "<key combo>|<description>"
+  local entries=(
+    "CTRL + T|New tab"
+    "CTRL + N|New window"
+    "CTRL + SHIFT + N|New incognito/private window"
+    "CTRL + W|Close current tab"
+    "CTRL + SHIFT + W|Close current window"
+    "CTRL + SHIFT + T|Reopen last closed tab"
+    "CTRL + TAB|Next tab"
+    "CTRL + SHIFT + TAB|Previous tab"
+    "CTRL + 1..8|Jump to tab 1-8"
+    "CTRL + 9|Jump to last tab"
+    "CTRL + PAGE DOWN|Next tab"
+    "CTRL + PAGE UP|Previous tab"
+    "CTRL + SHIFT + PAGE DOWN|Move tab right"
+    "CTRL + SHIFT + PAGE UP|Move tab left"
+    "ALT + LEFT|Back"
+    "ALT + RIGHT|Forward"
+    "CTRL + R  /  F5|Reload page"
+    "CTRL + SHIFT + R|Hard reload (ignore cache)"
+    "ESC|Stop loading"
+    "CTRL + L  /  ALT + D|Focus address bar"
+    "CTRL + K  /  CTRL + E|Search from address bar"
+    "CTRL + ENTER|Add www. + .com to address bar entry"
+    "ALT + ENTER|Open address bar entry in a new tab"
+    "CTRL + F|Find in page"
+    "CTRL + G|Find next"
+    "CTRL + SHIFT + G|Find previous"
+    "CTRL + D|Bookmark current page"
+    "CTRL + SHIFT + D|Bookmark all open tabs"
+    "CTRL + SHIFT + B|Toggle bookmarks bar"
+    "CTRL + SHIFT + O|Open bookmark manager"
+    "CTRL + H|Open history"
+    "CTRL + J|Open downloads"
+    "CTRL + SHIFT + DELETE|Clear browsing data dialog"
+    "CTRL + P|Print"
+    "CTRL + S|Save page as"
+    "CTRL + PLUS  /  CTRL + =|Zoom in"
+    "CTRL + MINUS|Zoom out"
+    "CTRL + 0|Reset zoom"
+    "F11|Toggle fullscreen"
+    "CTRL + SHIFT + J|Open DevTools (console)"
+    "CTRL + SHIFT + I|Open DevTools"
+    "CTRL + SHIFT + C|Inspect element / picker"
+    "CTRL + U|View page source"
+    "CTRL + SHIFT + M|Toggle profile / person menu"
+    "CTRL + SHIFT + A|Search open tabs"
+    "SHIFT + ESC|Open browser task manager"
+    "CTRL + SHIFT + Q|Quit browser (if enabled)"
+    "SPACE  /  SHIFT + SPACE|Scroll down / up by a screen"
+    "HOME  /  END|Scroll to top / bottom of page"
+    "TAB  /  SHIFT + TAB|Move to next / previous field or link"
+    "CTRL + A|Select all"
+    "ALT + HOME|Open home page"
+    "F6|Cycle focus between address bar and page"
+    "CTRL + SHIFT + PLUS|Reopen last closed window"
+  )
+
+  local entry combo note
+  for entry in "${entries[@]}"; do
+    combo=${entry%%|*}
+    note=${entry#*|}
+    printf '%-28s → %s\n' "$combo" "$note"
+  done
+}
+
+if [[ ${1:-} == "--print" || ${1:-} == "-p" ]]; then
+  output_keybindings
+  exit 0
+fi
+
+records=$(output_keybindings)
+
+monitor_height=$(hyprctl monitors -j 2>/dev/null | jq -r '.[] | select(.focused == true) | .height' 2>/dev/null)
+if [[ ! $monitor_height =~ ^[0-9]+$ ]] || ((monitor_height <= 0)); then
+  monitor_height=900
+fi
+menu_height=$((monitor_height * 55 / 100))
+
+printf '%s\n' "$records" | omarchy-menu-select 'Browser keybindings' -- --width 800 --height "$menu_height" >/dev/null || true
